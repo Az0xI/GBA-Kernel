@@ -1,67 +1,41 @@
 module Quenelle where
 
 import System.IO -- IO ()
-import Data.Hex (hex)
-import Data.Char (ord, intToDigit)
-import Data.Bits
-import Data.Word
-import Numeric (showIntAtBase)
-
-toLittleEndian :: String -> String
-toLittleEndian [] = []
-toLittleEndian (x:xs) = toLittleEndian xs ++ [x]
-
-readBytes :: Int -> Handle -> IO String
-readBytes 0 _ = return []
-readBytes i hdl = do
-  a <- hGetChar hdl;
-  b <- readBytes (i - 1) hdl
-  return (a : b)
-
-sumString :: String -> Word8
-sumString [] = 0
-sumString (x:xs) = 0 - (fromIntegral (ord x) - sumString xs);
-
-algoCheckSum :: Handle -> IO Word8
-algoCheckSum hdl = do
-  hSeek hdl AbsoluteSeek 0x0a0;
-  algo <- readBytes 29 hdl;
-  return $ (sumString algo - 0x19) .&. 0x0FF
-
-readHeader :: Handle -> String -> IO ()
-readHeader hdl "title" = do
-  hSeek hdl AbsoluteSeek 0x0a0;
-  content <- readBytes 12 hdl;
-  putStrLn $ "game title: " ++ content;
-readHeader hdl "logo" = do
-  hSeek hdl AbsoluteSeek 0x004;
-  content <- readBytes 156 hdl;
-  putStrLn $ "Logo: " ++ hex (toLittleEndian content);
-readHeader hdl "checkSum" = do
-  hSeek hdl AbsoluteSeek 0x0bd;
-  content <- readBytes 1 hdl;
-  algo <- algoCheckSum hdl;
-  putStrLn $ "File check sum: " ++ hex (toLittleEndian content);
-  putStrLn $ "Algo check sum: " ++ showIntAtBase 16 intToDigit algo "";
-readHeader hdl "fixedValue" = do
-  hSeek hdl AbsoluteSeek 0x0b2;
-  content <- readBytes 1 hdl;
-  putStrLn $ "Fixed value: " ++ hex (toLittleEndian content) ++ " (Should be 96)";
-readHeader _ _ = return ()
+import Header (readHeader, initHeader, writeHeaderFilename, writeHeader)
+import Utils (helpHdrGen)
 
 dumpHeader :: String -> IO ()
 dumpHeader path = do
   hdl <- openBinaryFile path ReadMode;
-  readHeader hdl "title"
-  readHeader hdl "logo"
-  readHeader hdl "checkSum"
-  readHeader hdl "fixedValue"
+  readHeader hdl "title";
+  readHeader hdl "logo";
+  readHeader hdl "checkSum";
+  readHeader hdl "fixedValue";
   hClose hdl;
+
+genHeader :: String -> String -> String -> IO ()
+genHeader input output filename = do
+  hdlIn <- openBinaryFile input ReadMode;
+  hdlOut <- openBinaryFile output WriteMode;
+  initHeader hdlOut;
+  writeHeaderFilename hdlOut filename;
+--  writeHeader hdlOut "logo";
+  writeHeader hdlOut "fixedValue";
+  writeHeader hdlOut "checkSum";
+
+  hClose hdlIn;
+  hClose hdlOut;
+
+parseWrite :: [String] -> IO ()
+parseWrite [] = helpHdrGen
+parseWrite ("--help":_) = helpHdrGen
+parseWrite ("-b":x:"-o":y:"-n":z:[]) = genHeader x y z
+parseWrite ("-b":x:"-o":y:_) = genHeader x y "filename"
 
 parseHeader :: [String] -> IO ()
 parseHeader [] = return ()
 parseHeader ("dump":x:_) = dumpHeader x
-parseHeader ("gen":_) = return ()
+parseHeader ("gen":xs) = parseWrite xs
 parseHeader _ = print "Bad arguments."
 
 parseArgs :: [String] -> IO ()

@@ -1,4 +1,4 @@
-cabal-version:      3.0
+cabal-version:      3.4
 -- The cabal-version field refers to the version of the .cabal specification,
 -- and can be different from the cabal-install (the tool) version and the
 -- Cabal (the library) version you are using. As such, the Cabal (the library)
@@ -51,19 +51,24 @@ common warnings
     ghc-options: -Wall
 
 executable quenelle
+    -- Import common warning flags.
     import:           warnings
 
     -- .hs or .lhs file containing the Main module.
     main-is:          Main.hs
 
     -- Modules included in this executable, other than Main.
-    other-modules:    Quenelle
+    other-modules:    Quenelle, Header, Utils
 
     -- LANGUAGE extensions used by modules in this package.
     -- other-extensions: hs
 
     -- Other library packages from which modules are imported.
-    build-depends:    base ^>=4.18.3.0, hex
+    build-depends:    base ^>=4.20.2.0,
+                      binary >= 0.8.9 && < 0.9,
+                      bytestring >= 0.11.5 && < 0.12,
+                      hex >= 0.2.0 && < 0.3,
+                      utf8-string >= 1.0.2 && < 1.1,
 
     -- Directories containing source files.
     hs-source-dirs:   src
