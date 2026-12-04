@@ -16,13 +16,12 @@ dumpHeader path = do
 genHeader :: String -> String -> String -> IO ()
 genHeader input output filename = do
   hdlIn <- openBinaryFile input ReadMode;
-  hdlOut <- openBinaryFile output WriteMode;
+  hdlOut <- openBinaryFile output ReadWriteMode;
   initHeader hdlOut;
   writeHeaderFilename hdlOut filename;
---  writeHeader hdlOut "logo";
+  writeHeader hdlOut "logo";
   writeHeader hdlOut "fixedValue";
   writeHeader hdlOut "checkSum";
-
   hClose hdlIn;
   hClose hdlOut;
 

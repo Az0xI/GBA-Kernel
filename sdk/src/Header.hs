@@ -40,7 +40,10 @@ writeHeader hdl "logo" = return ()
 writeHeader hdl "fixedValue" = do
   hSeek hdl AbsoluteSeek 0x0b2;
   B.hPut hdl $ B.pack [0x96];
-writeHeader hdl "checkSum" = return ()
+writeHeader hdl "checkSum" = do
+  checkSum <- algoCheckSum hdl;
+  hSeek hdl AbsoluteSeek 0x0bd;
+  B.hPut hdl $ B.pack [checkSum];
 
 readHeader :: Handle -> String -> IO ()
 readHeader hdl "title" = do
