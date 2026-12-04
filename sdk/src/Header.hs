@@ -36,7 +36,9 @@ writeHeaderFilename hdl name = do
   writeBytes name hdl;
 
 writeHeader :: Handle -> String -> IO ()
-writeHeader hdl "logo" = return ()
+writeHeader hdl "logo" = do
+  hSeek hdl AbsoluteSeek 0x04;
+  B.hPut hdl $ B.pack logoNintendo;
 writeHeader hdl "fixedValue" = do
   hSeek hdl AbsoluteSeek 0x0b2;
   B.hPut hdl $ B.pack [0x96];
@@ -51,7 +53,7 @@ readHeader hdl "title" = do
   content <- readBytes 12 hdl;
   putStrLn $ "game title: " ++ content;
 readHeader hdl "logo" = do
-  hSeek hdl AbsoluteSeek 0x004;
+  hSeek hdl AbsoluteSeek 0x04;
   content <- readBytes 156 hdl;
   putStrLn $ "Logo: " ++ hex (toLittleEndian content);
 readHeader hdl "checkSum" = do
