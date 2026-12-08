@@ -4,7 +4,6 @@ import System.IO
 import qualified Data.ByteString as B
 import Data.Word
 import Data.Bits
-import Data.Binary (encode)
 import Data.Char (ord)
 import Numeric (showHex)
 import Data.Hex (hex)
@@ -19,10 +18,10 @@ initHeader :: Handle -> IO ()
 initHeader hdl = initHeader' hdl 192
   where
     initHeader' :: Handle -> Int -> IO ()
-    initHeader' hdl 0 = return ()
-    initHeader' hdl i = do
+    initHeader' _ 0 = return ()
+    initHeader' _hdl i = do
       B.hPut hdl $ B.pack [0x0];
-      initHeader' hdl (i - 1);
+      initHeader' _hdl (i - 1);
 
 algoCheckSum :: Handle -> IO Word8
 algoCheckSum hdl = do
@@ -36,6 +35,7 @@ writeHeaderFilename hdl name = do
   writeBytes name hdl;
 
 writeHeader :: Handle -> String -> IO ()
+writeHeader _ [] = return ()
 writeHeader hdl "logo" = do
   hSeek hdl AbsoluteSeek 0x04;
   B.hPut hdl $ B.pack logoNintendo;
@@ -45,7 +45,7 @@ writeHeader hdl "fixedValue" = do
 writeHeader hdl "checkSum" = do
   checkSum <- algoCheckSum hdl;
   hSeek hdl AbsoluteSeek 0x0bd;
-  B.hPut hdl $ B.pack [checkSum];
+  B.hPut hdl $ B.pack ([checkSum] ++ [0x0, 0x0]);
 
 readHeader :: Handle -> String -> IO ()
 readHeader hdl "title" = do

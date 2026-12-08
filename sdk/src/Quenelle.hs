@@ -22,6 +22,8 @@ genHeader input output filename = do
   writeHeader hdlOut "logo";
   writeHeader hdlOut "fixedValue";
   writeHeader hdlOut "checkSum";
+  content <- hGetContents hdlIn;
+  hPutStr hdlOut content;
   hClose hdlIn;
   hClose hdlOut;
 

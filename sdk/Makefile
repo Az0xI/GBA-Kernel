@@ -9,4 +9,8 @@ clean:
 	cabal clean
 
 fclean: clean
-	rm $(NAME)
+	rm -f $(NAME)
+
+re: fclean all
+
+.PHONY: clean fclean re

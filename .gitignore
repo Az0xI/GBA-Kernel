@@ -1,4 +1,7 @@
 *.o
 *.hi
-qeunelle
+quenelle
+*.gba
+*.bin
+*.elf
 /sdk/dist-newstyle
